@@ -6,6 +6,10 @@
 - 所有 CPU 核心中的最高温度（°C）
 - Xiaomi Book Pro 14（TM2424）双风扇转速（RPM；默认显示较高的一侧，右键可切换为左右风扇分别显示）
 
+<p align="center">
+  <img src="docs/overlay.png" width="400" alt="悬浮窗截图：CPU 功耗、最高温度与左右风扇转速">
+</p>
+
 ## 使用
 
 1. 双击 `CpuPowerTempOverlay.exe`，接受 Windows 管理员权限提示。读取 CPU 底层传感器通常需要该权限。
