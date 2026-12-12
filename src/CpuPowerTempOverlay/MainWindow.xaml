@@ -1,0 +1,211 @@
+<Window x:Class="CpuPowerTempOverlay.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:CpuPowerTempOverlay"
+        Title="CPU 功耗温度风扇悬浮窗"
+        Width="260"
+        Height="180"
+        MinWidth="68"
+        MinHeight="72"
+        WindowStyle="None"
+        ResizeMode="CanResizeWithGrip"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ShowInTaskbar="False"
+        ShowActivated="False"
+        Topmost="True"
+        PreviewMouseLeftButtonDown="Window_OnPreviewMouseLeftButtonDown"
+        SizeChanged="Window_OnSizeChanged"
+        Loaded="Window_OnLoaded"
+        Closed="Window_OnClosed">
+    <Window.ContextMenu>
+        <ContextMenu>
+            <MenuItem x:Name="ClickThroughMenuItem"
+                      Header="鼠标点击穿透"
+                      IsCheckable="True"
+                      Click="ClickThroughMenuItem_OnClick" />
+            <MenuItem Header="刷新频率">
+                <MenuItem x:Name="RefreshHalfSecondMenuItem" Header="0.5 秒" IsCheckable="True" Tag="500" Click="RefreshMenuItem_OnClick" />
+                <MenuItem x:Name="RefreshOneSecondMenuItem" Header="1 秒" IsCheckable="True" IsChecked="True" Tag="1000" Click="RefreshMenuItem_OnClick" />
+                <MenuItem x:Name="RefreshTwoSecondsMenuItem" Header="2 秒" IsCheckable="True" Tag="2000" Click="RefreshMenuItem_OnClick" />
+            </MenuItem>
+            <MenuItem Header="显示内容">
+                <MenuItem x:Name="ShowPowerMenuItem"
+                          Header="CPU 功耗"
+                          Tag="Power"
+                          IsCheckable="True"
+                          IsChecked="True"
+                          Click="DisplayMetricMenuItem_OnClick" />
+                <MenuItem x:Name="ShowTemperatureMenuItem"
+                          Header="最高温度"
+                          Tag="Temperature"
+                          IsCheckable="True"
+                          IsChecked="True"
+                          Click="DisplayMetricMenuItem_OnClick" />
+                <MenuItem x:Name="ShowFanMenuItem"
+                          Header="风扇转速"
+                          Tag="Fan"
+                          IsCheckable="True"
+                          IsChecked="True"
+                          Click="DisplayMetricMenuItem_OnClick" />
+                <Separator />
+                <MenuItem x:Name="ShowSeparateFansMenuItem"
+                          Header="分别显示左右风扇转速"
+                          IsCheckable="True"
+                          Click="ShowSeparateFansMenuItem_OnClick" />
+            </MenuItem>
+            <MenuItem x:Name="HistoryMenuItem"
+                      Header="显示最近 5 分钟曲线"
+                      IsCheckable="True"
+                      Click="HistoryMenuItem_OnClick" />
+            <Separator />
+            <MenuItem x:Name="InstallDriverMenuItem"
+                      Header="安装 PawnIO 传感器驱动..."
+                      Click="InstallDriverMenuItem_OnClick" />
+            <Separator />
+            <MenuItem Header="重置窗口位置" Click="ResetPositionMenuItem_OnClick" />
+            <MenuItem Header="退出" Click="ExitMenuItem_OnClick" />
+        </ContextMenu>
+    </Window.ContextMenu>
+
+    <Border x:Name="MainBorder"
+            Margin="8"
+            Padding="15,11,15,12"
+            CornerRadius="12"
+            BorderBrush="#38FFFFFF"
+            BorderThickness="1"
+            Background="#E8181B20">
+        <Border.Effect>
+            <DropShadowEffect BlurRadius="14" ShadowDepth="2" Opacity="0.45" Color="#000000" />
+        </Border.Effect>
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition x:Name="HeaderSpacerRow" Height="8" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <DockPanel x:Name="HeaderPanel" Grid.Row="0" LastChildFill="True">
+                <ToggleButton x:Name="HistoryToggleButton"
+                              DockPanel.Dock="Right"
+                              Margin="8,-3,-5,-3"
+                              Padding="6,2"
+                              Content="曲线"
+                              Focusable="False"
+                              Cursor="Hand"
+                              Foreground="#BFFFFFFF"
+                              Background="Transparent"
+                              Checked="HistoryToggleButton_OnChecked"
+                              Unchecked="HistoryToggleButton_OnUnchecked">
+                    <ToggleButton.Template>
+                        <ControlTemplate TargetType="ToggleButton">
+                            <Border x:Name="ToggleBorder"
+                                    Padding="{TemplateBinding Padding}"
+                                    CornerRadius="5"
+                                    Background="{TemplateBinding Background}">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="ToggleBorder" Property="Background" Value="#20FFFFFF" />
+                                </Trigger>
+                                <Trigger Property="IsChecked" Value="True">
+                                    <Setter TargetName="ToggleBorder" Property="Background" Value="#30FFFFFF" />
+                                    <Setter Property="Foreground" Value="#FFFFFFFF" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </ToggleButton.Template>
+                </ToggleButton>
+                <StackPanel Orientation="Horizontal">
+                    <Ellipse Width="7" Height="7" Margin="0,0,7,0" Fill="#58D68D" VerticalAlignment="Center" />
+                    <TextBlock Text="CPU MONITOR" Foreground="#99FFFFFF" FontSize="10" FontWeight="SemiBold" />
+                </StackPanel>
+            </DockPanel>
+
+            <StackPanel Grid.Row="2">
+                <Grid x:Name="PowerMetricRow" Margin="0,0,0,5">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock x:Name="PowerLabelText" Text="CPU 功耗" Foreground="#D8FFFFFF" FontSize="14" VerticalAlignment="Center" />
+                    <StackPanel x:Name="PowerValuePanel" Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock x:Name="PowerValueText" Text="--" Foreground="#6EC8FF" FontSize="23" FontWeight="SemiBold" />
+                        <TextBlock x:Name="PowerUnitText" Text=" W" Margin="2,0,0,2" Foreground="#A8FFFFFF" FontSize="12" VerticalAlignment="Bottom" />
+                    </StackPanel>
+                </Grid>
+
+                <Grid x:Name="TemperatureMetricRow" Margin="0,0,0,5">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock x:Name="TemperatureLabelText" Text="最高温度" Foreground="#D8FFFFFF" FontSize="14" VerticalAlignment="Center" />
+                    <StackPanel x:Name="TemperatureValuePanel" Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock x:Name="TemperatureValueText" Text="--" Foreground="#64E6A5" FontSize="23" FontWeight="SemiBold" />
+                        <TextBlock x:Name="TemperatureUnitText" Text=" °C" Margin="2,0,0,2" Foreground="#A8FFFFFF" FontSize="12" VerticalAlignment="Bottom" />
+                    </StackPanel>
+                </Grid>
+
+                <Grid x:Name="FanMetricRow" Margin="0,0,0,5">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock x:Name="FanLabelText" Text="风扇转速" Foreground="#D8FFFFFF" FontSize="14" VerticalAlignment="Center" />
+                    <StackPanel x:Name="FanValuePanel" Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock x:Name="FanValueText" Text="--" Foreground="#D7B6FF" FontSize="23" FontWeight="SemiBold" />
+                        <TextBlock x:Name="FanUnitText" Text=" RPM" Margin="2,0,0,2" Foreground="#A8FFFFFF" FontSize="12" VerticalAlignment="Bottom" />
+                    </StackPanel>
+                </Grid>
+
+                <Grid x:Name="RightFanMetricRow" Margin="0,0,0,5" Visibility="Collapsed">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock x:Name="RightFanLabelText" Text="右风扇" Foreground="#D8FFFFFF" FontSize="14" VerticalAlignment="Center" />
+                    <StackPanel x:Name="RightFanValuePanel" Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock x:Name="RightFanValueText" Text="--" Foreground="#FFB3C7" FontSize="23" FontWeight="SemiBold" />
+                        <TextBlock x:Name="RightFanUnitText" Text=" RPM" Margin="2,0,0,2" Foreground="#A8FFFFFF" FontSize="12" VerticalAlignment="Bottom" />
+                    </StackPanel>
+                </Grid>
+
+            </StackPanel>
+
+            <TextBlock x:Name="StatusText"
+                       Grid.Row="3"
+                       Margin="0,5,0,0"
+                       Text=""
+                       TextTrimming="CharacterEllipsis"
+                       Foreground="#FFF29B"
+                       FontSize="9"
+                       Visibility="Collapsed" />
+
+            <Border x:Name="HistoryPanel"
+                    Grid.Row="4"
+                    Margin="0,10,0,0"
+                    Padding="7"
+                    CornerRadius="7"
+                    BorderBrush="#28FFFFFF"
+                    BorderThickness="1"
+                    Background="#30101418"
+                    Visibility="Collapsed">
+                <local:HistoryChart x:Name="HistoryChart" />
+            </Border>
+
+            <ResizeGrip x:Name="WindowResizeGrip"
+                        Grid.RowSpan="5"
+                        Width="18"
+                        Height="18"
+                        Margin="0,0,-8,-8"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Bottom"
+                        Cursor="SizeNWSE"
+                        Panel.ZIndex="10" />
+        </Grid>
+    </Border>
+</Window>

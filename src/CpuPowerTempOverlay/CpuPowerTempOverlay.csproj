@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblyName>CpuPowerTempOverlay</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <DebugType>none</DebugType>
+    <DebugSymbols>false</DebugSymbols>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- 0.9.7 prereleases include Panther Lake (CPUID model 0xCC) support. -->
+    <PackageReference Include="LibreHardwareMonitorLib" Version="0.9.7-pre723" />
+    <ProjectReference Include="../CpuPowerTempOverlay.Core/CpuPowerTempOverlay.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="Exists('../../vendor/PawnIO_setup-2.2.0.exe')">
+    <EmbeddedResource Include="../../vendor/PawnIO_setup-2.2.0.exe">
+      <LogicalName>CpuPowerTempOverlay.Resources.PawnIO_setup.exe</LogicalName>
+    </EmbeddedResource>
+  </ItemGroup>
+  <ItemGroup>
+    <!-- 官方签名的 TM2424 风扇模块，来自 PawnIO.Modules 0.2.12 发布包；build.ps1 会校验 SHA-256。 -->
+    <EmbeddedResource Include="PawnIoModules/XiaomiTm2424Fan.bin">
+      <LogicalName>CpuPowerTempOverlay.Resources.XiaomiTm2424Fan.bin</LogicalName>
+    </EmbeddedResource>
+  </ItemGroup>
+</Project>
